@@ -112,10 +112,6 @@ $('#submitAuth').onclick = async ()=>{
         : { role:'parent', name:$('#name').value.trim(), phone:$('#phone').value.trim() };
       const { data, error } = await sb.auth.signUp({ email, password, options:{ data:meta } });
       if(error) throw error;
-      if($('#role').value==='coach'){
-        const { error:ce } = await sb.from('coaches').insert({ id:data.user.id, name:meta.name, phone:$('#phone').value.trim() });
-        if(ce) throw ce;
-      }
       toast('注册成功,请到邮箱点验证链接后再登录');
       return;
     }
@@ -131,7 +127,11 @@ $('#logoutBtn').onclick = $('#parentLogout').onclick = async ()=>{ await sb.auth
 async function enter(){
   $('#authView').classList.add('hidden');
   const isCoach = me.user_metadata?.role === 'coach';
-  if(isCoach){ $('#coachView').classList.remove('hidden'); loadStudents(); }
+  if(isCoach){
+    const { data:c } = await sb.from('coaches').select('id').eq('id', me.id).single();
+    if(!c) await sb.from('coaches').insert({ id: me.id, name: me.user_metadata?.name || '', phone: me.user_metadata?.phone || '' });
+    $('#coachView').classList.remove('hidden'); loadStudents();
+  }
   else { $('#parentView').classList.remove('hidden'); loadParent(); }
 }
 

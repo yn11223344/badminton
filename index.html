@@ -52,9 +52,11 @@ input:focus,select:focus{border-color:var(--mint);background:#fff;box-shadow:0 0
 .stat-head .lbl{font-size:12px;opacity:.9;margin-top:2px}
 
 /* ===== 学员列表卡片 ===== */
-.stu-card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer;transition:transform .08s}
-.stu-card:active{transform:scale(.98)}
-.stu-card .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stu-card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.stu-card .top{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.stu-card .top:active{transform:scale(.98)}
+.qrow{display:flex;gap:8px;margin-top:12px}
+.qrow .btn{flex:1}
 .stu-name{font-size:17px;font-weight:700}
 .stu-phone{font-size:13px;color:var(--dim);margin-top:2px;letter-spacing:.02em}
 .rem-tag{flex:none;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
@@ -238,9 +240,16 @@ async function loadStudents(){
   if(!students.length){$('#studentList').innerHTML='<div class="empty"><span class="ico">📭</span>还没有学员，点右下角 ＋ 添加</div>';return;}
   $('#studentList').innerHTML=students.map(s=>{
     const r=rem[s.id]||0;
-    return `<div class="stu-card" onclick="openStudent('${s.id}')">
-      <div class="top"><div><div class="stu-name">${esc(s.name)}</div><div class="stu-phone">${esc(maskPhone(s.parent_phone))||'未留电话'}</div></div>
-      <div class="rem-tag ${r<=0?'low':'ok'}">${r<=0?'待续费':'余 '+r+' 节'}</div></div>
+    return `<div class="stu-card">
+      <div class="top" onclick="openStudent('${s.id}')">
+        <div><div class="stu-name">${esc(s.name)}</div><div class="stu-phone">${esc(maskPhone(s.parent_phone))||'未留电话'}</div></div>
+        <div class="rem-tag ${r<=0?'low':'ok'}">${r<=0?'待续费':'余 '+r+' 节'}</div>
+      </div>
+      <div class="qrow">
+        <button class="btn sm" style="background:var(--sky)" onclick="event.stopPropagation();checkIn('${s.id}',true)">🏸 打卡</button>
+        <button class="btn sm" onclick="event.stopPropagation();enrollSheet('${s.id}')">＋ 报名</button>
+        <button class="btn sm ghost" onclick="event.stopPropagation();leaveSheet('${s.id}')">请假</button>
+      </div>
     </div>`;
   }).join('');
 }
@@ -322,7 +331,7 @@ async function enrollSheet(sid){
 };
 
 // ===== 今日打卡(一键扣1节) =====
-async function checkIn(sid){
+async function checkIn(sid, fromList){
   const {data:courses}=await sb.from('courses').select('*').eq('student_id',sid);
   if(!courses||!courses.length){toast('请先报名/续课');return;}
   const c=courses[0];
@@ -330,7 +339,8 @@ async function checkIn(sid){
   const {error}=await sb.from('courses').update({remaining:newRem}).eq('id',c.id);
   if(error){toast(error.message);return;}
   await sb.from('lessons').insert({course_id:c.id,student_id:sid,coach_id:me.id,lesson_date:new Date().toISOString().slice(0,10),deduct:1});
-  toast('打卡成功 -1 节');openStudent(sid);
+  toast('打卡成功 -1 节');
+  if(fromList)loadStudents();else openStudent(sid);
 }
 
 // ===== 请假 =====

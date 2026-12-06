@@ -125,6 +125,9 @@ input:focus,select:focus{border-color:var(--c1);background:#fff;box-shadow:0 0 0
 .hidden{display:none!important}
 .muted{color:var(--dim);font-size:13px}
 .error{color:var(--danger);font-size:13px;margin:8px 0}
+.skeleton-card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.sk-line{height:16px;border-radius:8px;background:linear-gradient(90deg,#eef1f5 25%,#e3e8ee 50%,#eef1f5 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -210,14 +213,19 @@ $('#parentLogout').onclick=async()=>{await sb.auth.signOut();location.reload();}
 
 // ===== 列表页 =====
 let allStudents=[],remMap={},checkedMap={},filter='all',keyword='';
+const SKELETON=Array(3).fill('<div class="skeleton-card"><div class="sk-line" style="width:40%"></div><div class="sk-line" style="width:62%;margin-top:10px"></div><div class="sk-line" style="width:100%;margin-top:16px;height:42px"></div></div>').join('');
 async function loadStudents(){
-  const {data:students}=await sb.from('students').select('*').eq('coach_id',me.id).order('name');
-  const {data:pkgs}=await sb.from('lesson_packages').select('*').eq('coach_id',me.id);
-  const {data:atts}=await sb.from('attendances').select('*').eq('coach_id',me.id).eq('att_date',today()).eq('kind','checkin').eq('status','active');
-  allStudents=students||[];
+  $('#studentList').innerHTML=SKELETON;
+  const [sr,pr,ar]=await Promise.all([
+    sb.from('students').select('*').eq('coach_id',me.id).order('name'),
+    sb.from('lesson_packages').select('*').eq('coach_id',me.id),
+    sb.from('attendances').select('*').eq('coach_id',me.id).eq('att_date',today()).eq('kind','checkin').eq('status','active'),
+  ]);
+  const students=sr.data||[],pkgs=pr.data||[],atts=ar.data||[];
+  allStudents=students;
   remMap={};checkedMap={};
-  (pkgs||[]).forEach(p=>{remMap[p.student_id]=(remMap[p.student_id]||0)+Number(p.remaining);});
-  (atts||[]).forEach(a=>{checkedMap[a.student_id]=true;});
+  pkgs.forEach(p=>{remMap[p.student_id]=(remMap[p.student_id]||0)+Number(p.remaining);});
+  atts.forEach(a=>{checkedMap[a.student_id]=true;});
   const totalRem=Object.values(remMap).reduce((a,b)=>a+b,0);
   const low=allStudents.filter(s=>(remMap[s.id]||0)<=0).length;
   const todayCount=Object.keys(checkedMap).length;

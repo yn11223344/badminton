@@ -7,375 +7,389 @@
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#f6f8fb;--card:#fff;--line:#eef1f6;--line2:#e2e8f0;--fg:#101828;--dim:#667085;--dim2:#98a2b3;--brand:#4f46e5;--brand-d:#4338ca;--brand-bg:#eef2ff;--good:#059669;--good-bg:#ecfdf3;--warn:#b54708;--warn-bg:#fff7ed;--bad:#dc2626;--bad-bg:#fef2f2;--r:16px;--r-sm:10px;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--shadow-lg:0 12px 32px rgba(16,24,40,.16)}
+:root{
+  --bg:#f4f7f8;--card:#fff;--line:#eef2f4;
+  --fg:#0f172a;--dim:#64748b;--dim2:#94a3b8;
+  --mint:#14b8a6;--sky:#0ea5e9;--mint-d:#0d9488;
+  --grad:linear-gradient(135deg,#14b8a6,#0ea5e9);
+  --danger:#ef4444;--danger-bg:#fef2f2;
+  --r:16px;--r-sm:12px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.05);
+  --shadow-lg:0 12px 40px rgba(15,23,42,.18);
+}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:640px;margin:0 auto;padding:0 16px 28px}
-h1{font-size:21px;font-weight:700;letter-spacing:-.01em;margin:0}
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px;background:var(--bg)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:var(--r-sm);padding:10px 16px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--brand);color:#fff;transition:background .15s,transform .06s}
-.btn:active{transform:scale(.97)}
-.btn.ghost{background:#fff;color:var(--fg);border:1px solid var(--line2)}
-.btn.ghost.brand{color:var(--brand);border-color:#c7d2fe;background:var(--brand-bg)}
-.btn.danger{background:#fff;color:var(--bad);border:1px solid #fecaca}
-.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+main{max-width:640px;margin:0 auto;padding:0 16px 96px}
+h1,h2,h3{margin:0}
+button{font-family:inherit}
+
+/* ===== 登录 ===== */
+.auth-wrap{padding:48px 8px 0;text-align:center}
+.auth-logo{width:64px;height:64px;border-radius:20px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;box-shadow:0 8px 24px rgba(20,184,166,.35)}
+.auth-title{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.auth-sub{color:var(--dim);font-size:14px;margin:6px 0 24px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .field{margin-bottom:12px}
-label{font-size:13px;font-weight:500;color:var(--dim);display:block;margin:0 0 6px}
-input,select{width:100%;padding:11px 13px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:15px;font-family:inherit;background:#fff;color:var(--fg);outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(79,70,229,.13)}
-.row{display:flex;gap:10px;align-items:center}
-.row>*{flex:1}
-.row>.nf{flex:none}
-.muted{color:var(--dim);font-size:13px}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--brand-bg);color:var(--brand)}
-.badge.low{background:var(--bad-bg);color:var(--bad)}
-.badge.ok{background:var(--good-bg);color:var(--good)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-weight:600;font-size:12px}
-.tabs{display:flex;gap:4px;margin:14px 0 8px;background:#eef1f6;border-radius:12px;padding:4px}
-.tabs button{flex:1;padding:9px 0;border:0;background:none;font-family:inherit;font-size:14px;color:var(--dim);border-radius:9px;font-weight:500;cursor:pointer}
-.tabs button.on{color:var(--fg);background:#fff;font-weight:600;box-shadow:var(--shadow)}
-.hidden{display:none!important}
-.error{color:var(--bad);font-size:13px;margin:8px 0}
-.num{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:var(--shadow-lg);animation:pop .18s}
-.overlay{position:fixed;inset:0;background:rgba(16,24,40,.42);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .15s}
-.modal{background:#fff;border-radius:var(--r);width:100%;max-width:360px;padding:20px;box-shadow:var(--shadow-lg);animation:pop .18s}
-.modal h2{font-size:17px;margin:0 0 16px}
-.modal .actions{display:flex;gap:10px;margin-top:18px}
-.modal .actions .btn{flex:1}
+label{display:block;font-size:13px;font-weight:600;color:var(--dim);margin:0 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:15px;font-family:inherit;background:#fafcfc;color:var(--fg);outline:none;transition:border .15s,box-shadow .15s,background .15s}
+input:focus,select:focus{border-color:var(--mint);background:#fff;box-shadow:0 0 0 3px rgba(20,184,166,.14)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:var(--r-sm);padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;background:var(--grad);color:#fff;transition:transform .06s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.block{width:100%}
+.btn.ghost{background:#fff;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:var(--danger-bg);color:var(--danger)}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:10px}
+.tabs{display:flex;background:#e9eef0;border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px 0;border:0;background:none;font-size:14px;color:var(--dim);border-radius:10px;font-weight:600;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--fg);box-shadow:var(--shadow)}
+
+/* ===== 顶部统计头 ===== */
+.stat-head{background:var(--grad);border-radius:var(--r);padding:18px;color:#fff;margin-bottom:16px;box-shadow:0 8px 24px rgba(20,184,166,.3)}
+.stat-head .greet{font-size:13px;opacity:.9}
+.stat-head .greet b{font-size:17px}
+.stat-head .nums{display:flex;gap:12px;margin-top:14px}
+.stat-head .nums>div{flex:1}
+.stat-head .num{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat-head .lbl{font-size:12px;opacity:.9;margin-top:2px}
+
+/* ===== 学员列表卡片 ===== */
+.stu-card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer;transition:transform .08s}
+.stu-card:active{transform:scale(.98)}
+.stu-card .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stu-name{font-size:17px;font-weight:700}
+.stu-phone{font-size:13px;color:var(--dim);margin-top:2px;letter-spacing:.02em}
+.rem-tag{flex:none;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+.rem-tag.low{background:var(--danger-bg);color:var(--danger)}
+.rem-tag.ok{background:#e6faf5;color:var(--mint-d)}
+
+/* ===== 悬浮 FAB ===== */
+.fab{position:fixed;right:20px;bottom:24px;width:58px;height:58px;border-radius:20px;background:var(--grad);color:#fff;font-size:28px;border:0;box-shadow:0 8px 24px rgba(20,184,166,.45);cursor:pointer;z-index:30}
+.fab:active{transform:scale(.94)}
+
+/* ===== 详情页 Header ===== */
+.detail-head{background:var(--grad);color:#fff;border-radius:0 0 24px 24px;margin:0 -16px;padding:20px 16px 18px;box-shadow:0 8px 24px rgba(20,184,166,.25)}
+.detail-head .bar{display:flex;align-items:center;gap:10px}
+.back-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.2);border:0;color:#fff;font-size:18px;cursor:pointer;flex:none}
+.detail-name{font-size:22px;font-weight:800;flex:1}
+.detail-phone{font-size:13px;opacity:.95;margin-top:2px}
+.head-actions{flex:none;display:flex;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.2);border:0;color:#fff;font-size:16px;cursor:pointer}
+
+/* ===== 统计胶囊 ===== */
+.stats{display:flex;gap:10px;margin:16px 0}
+.stats .pill{flex:1;background:var(--card);border-radius:var(--r-sm);padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stats .pill .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats .pill .k{font-size:12px;color:var(--dim);margin-top:2px}
+
+/* ===== 操作区 ===== */
+.ops{display:flex;gap:10px;margin-bottom:16px}
+.ops .btn{flex:1}
+
+/* ===== 时间线 ===== */
+.sec-title{font-size:14px;font-weight:700;color:var(--dim);margin:0 0 12px}
+.timeline{position:relative;padding-left:18px}
+.timeline:before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:0 0 16px}
+.tl-item:before{content:'';position:absolute;left:-18px;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--mint)}
+.tl-item.leave:before{border-color:var(--sky)}
+.tl-date{font-size:12px;color:var(--dim2)}
+.tl-txt{font-size:14px;margin-top:2px}
+.tl-txt b{font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:40px 0;color:var(--dim)}
+.empty .ico{font-size:40px;display:block;margin-bottom:8px}
+
+/* ===== 底部弹窗 sheet ===== */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;animation:fade .18s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px 28px;box-shadow:var(--shadow-lg);animation:up .22s;max-width:640px;margin:0 auto}
+.sheet h2{font-size:18px;margin-bottom:16px}
+.sheet .actions{display:flex;gap:10px;margin-top:18px}
+.sheet .actions .btn{flex:1}
+.grab{width:40px;height:4px;background:#e2e8f0;border-radius:2px;margin:0 auto 14px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:var(--shadow-lg);animation:pop .18s;white-space:nowrap}
+.hidden{display:none!important}
+.muted{color:var(--dim);font-size:13px}
+.error{color:var(--danger);font-size:13px;margin:8px 0}
 </style>
 </head>
 <body>
 <main id="app">
-  <!-- 登录/注册 -->
+  <!-- 登录 -->
   <div id="authView">
-    <h1>🏸 羽毛球课时管理</h1>
-    <p class="muted">教练管学员课时 · 家长查剩余课时</p>
+    <div class="auth-wrap">
+      <div class="auth-logo">🏸</div>
+      <div class="auth-title">羽毛球课时管理</div>
+      <div class="auth-sub">教练管课时 · 家长查剩余</div>
+    </div>
     <div class="card">
-      <div class="tabs" style="margin-top:0">
-        <button data-mode="login" class="on">登录</button>
-        <button data-mode="signup">注册</button>
-      </div>
-      <label>邮箱</label><input id="email" type="email" placeholder="you@example.com">
-      <label>密码</label><input id="password" type="password" placeholder="至少 6 位">
+      <div class="tabs"><button data-mode="login" class="on">登录</button><button data-mode="signup">注册</button></div>
+      <div class="field"><label>邮箱</label><input id="email" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label>密码</label><input id="password" type="password" placeholder="至少 6 位"></div>
       <div id="roleBox" class="hidden">
-        <label>身份</label>
-        <select id="role"><option value="coach">我是教练</option><option value="parent">我是家长</option></select>
-        <label>姓名</label><input id="name" placeholder="教练名 / 家长名">
-        <label>手机号（家长必填，用于关联孩子）</label><input id="phone" placeholder="11 位手机号">
+        <div class="field"><label>身份</label><select id="role"><option value="coach">我是教练</option><option value="parent">我是家长</option></select></div>
+        <div class="field"><label>姓名</label><input id="name" placeholder="教练名 / 家长名"></div>
+        <div class="field"><label>手机号（家长必填）</label><input id="phone" placeholder="11 位手机号"></div>
       </div>
-      <button class="btn" id="submitAuth" style="width:100%;margin-top:10px">登录</button>
+      <button class="btn block" id="submitAuth">登录</button>
       <div class="error" id="authErr"></div>
     </div>
   </div>
 
   <!-- 教练端 -->
   <div id="coachView" class="hidden">
-    <div class="top"><h1>🏸 学员课时</h1><div class="row" style="flex:none"><button class="btn ghost sm" id="exportBtn">导出</button><button class="btn ghost sm" id="logoutBtn">退出</button></div></div>
-
+    <div id="statHead"></div>
     <div id="studentList"></div>
-    <button class="btn ghost" id="addStudentBtn" style="width:100%">＋ 添加学员</button>
-
-    <!-- 学员详情 -->
+    <button class="fab" id="addStudentBtn">＋</button>
     <div id="studentDetail" class="hidden"></div>
   </div>
 
   <!-- 家长端 -->
   <div id="parentView" class="hidden">
-    <div class="top"><h1>🏸 我的课时</h1><button class="btn ghost sm" id="parentLogout">退出</button></div>
+    <div class="auth-wrap" style="padding-top:24px"><div class="auth-logo">🏸</div><div class="auth-title">我的课时</div></div>
     <div id="parentContent"></div>
+    <div style="text-align:center;margin-top:20px"><button class="btn ghost sm" id="parentLogout">退出</button></div>
   </div>
 </main>
 
 <script>
-// ===== 配置(拿到 Supabase 后填这里) =====
 const SUPABASE_URL = 'https://meknbiphceftmlwlfmcv.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_jV6rq8zxFmq3mIa7UmTNVA_6EbQGpxI';
-// ==========================================
+const DEDUCT = { small:1, one_two:1.5, one_one:3 };
+const TYPE_NAME = { small:'小班课', one_two:'一对二', one_one:'一对一' };
+let sb=null, me=null, mode='login';
+const $=s=>document.querySelector(s);
 
-const DEDUCT = { small: 1, one_two: 1.5, one_one: 3 };
-const TYPE_NAME = { small: '小班课', one_two: '一对二', one_one: '一对一' };
-const LOW_THRESHOLD = 2; // 剩余课时低于此值提醒
+function toast(m){const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),1800);}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function maskPhone(p){p=(p||'').trim();return p.length===11?p.slice(0,3)+'****'+p.slice(-4):p;}
 
-let sb = null, me = null, mode = 'login';
-const $ = (s) => document.querySelector(s);
-
-function toast(msg){ const e=document.createElement('div'); e.className='toast'; e.textContent=msg; document.body.appendChild(e); setTimeout(()=>e.remove(),1800); }
+// ===== 底部弹窗 =====
+function sheet(title, innerHtml){
+  return new Promise(resolve=>{
+    const ov=document.createElement('div');ov.className='overlay';
+    const sh=document.createElement('div');sh.className='sheet';
+    sh.innerHTML=`<div class="grab"></div><h2>${esc(title)}</h2>${innerHtml}`;
+    ov.appendChild(sh);document.body.appendChild(ov);
+    ov.addEventListener('click',e=>{if(e.target===ov){ov.remove();resolve(null);}});
+    sh._ov=ov;resolve(sh);
+  });
+}
+function confirmSheet(msg){
+  return new Promise(resolve=>{
+    sheet('请确认',`<div class="muted">${esc(msg)}</div><div class="actions"><button class="btn ghost" id="c_no">取消</button><button class="btn danger" id="c_yes">确定</button></div>`).then(sh=>{
+      if(!sh) return resolve(false);
+      sh.querySelector('#c_no').onclick=()=>{sh._ov.remove();resolve(false);};
+      sh.querySelector('#c_yes').onclick=()=>{sh._ov.remove();resolve(true);};
+    });
+  });
+}
 
 // ===== 认证 =====
 document.querySelectorAll('#authView .tabs button').forEach(b=>b.onclick=()=>{
   mode=b.dataset.mode;
   document.querySelectorAll('#authView .tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#roleBox').classList.toggle('hidden', mode==='login');
-  $('#submitAuth').textContent = mode==='login' ? '登录' : '注册';
+  $('#roleBox').classList.toggle('hidden',mode==='login');
+  $('#submitAuth').textContent=mode==='login'?'登录':'注册';
 });
-
-$('#submitAuth').onclick = async ()=>{
+$('#submitAuth').onclick=async()=>{
   const email=$('#email').value.trim(), pass=$('#password').value;
   $('#authErr').textContent='';
   try{
     if(mode==='signup'){
-      const meta = $('#role').value==='coach'
-        ? { role:'coach', name:$('#name').value.trim(), phone:'' }
-        : { role:'parent', name:$('#name').value.trim(), phone:$('#phone').value.trim() };
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options:{ data:meta } });
-      if(error) throw error;
-      toast('注册成功,请到邮箱点验证链接后再登录');
-      return;
+      const meta=$('#role').value==='coach'?{role:'coach',name:$('#name').value.trim(),phone:''}:{role:'parent',name:$('#name').value.trim(),phone:$('#phone').value.trim()};
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:meta}});
+      if(error)throw error;
+      toast('注册成功，去邮箱点验证链接后登录');return;
     }
-    const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-    if(error) throw error;
-    me = data.user;
-    await enter();
-  }catch(e){ $('#authErr').textContent = e.message || '出错了'; }
+    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error)throw error;
+    me=data.user;await enter();
+  }catch(e){$('#authErr').textContent=e.message||'出错了';}
 };
-
-$('#logoutBtn').onclick = $('#parentLogout').onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
-
 async function enter(){
   $('#authView').classList.add('hidden');
-  const isCoach = me.user_metadata?.role === 'coach';
-  if(isCoach){
-    const { data:c } = await sb.from('coaches').select('id').eq('id', me.id).single();
-    if(!c) await sb.from('coaches').insert({ id: me.id, name: me.user_metadata?.name || '', phone: me.user_metadata?.phone || '' });
-    $('#coachView').classList.remove('hidden'); loadStudents();
-  }
-  else { $('#parentView').classList.remove('hidden'); loadParent(); }
+  if(me.user_metadata?.role==='coach'){
+    const {data:c}=await sb.from('coaches').select('id').eq('id',me.id).single();
+    if(!c)await sb.from('coaches').insert({id:me.id,name:me.user_metadata?.name||'',phone:me.user_metadata?.phone||''});
+    $('#coachView').classList.remove('hidden');loadStudents();
+  }else{$('#parentView').classList.remove('hidden');loadParent();}
 }
+$('#parentLogout').onclick=async()=>{await sb.auth.signOut();location.reload();};
 
-// ===== 教练端 =====
+// ===== 列表页 =====
+let currentStudentId=null;
 async function loadStudents(){
-  const { data, error } = await sb.from('students').select('id,name,parent_phone,note').eq('coach_id', me.id).order('name');
-  if(error){ toast(error.message); return; }
-  const box = $('#studentList');
-  if(!data.length){ box.innerHTML='<div class="card muted">还没有学员,点下面「添加学员」</div>'; return; }
-  box.innerHTML = data.map(s=>{
-    return `<div class="card">
-      <div class="row" style="cursor:pointer" onclick="openStudent('${s.id}')">
-        <b>${esc(s.name)}</b><span class="muted">${esc(s.parent_phone||'')}</span>
-      </div>
-      <div class="muted" id="sum-${s.id}">加载课时…</div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn ghost sm" onclick="event.stopPropagation();editStudent('${s.id}')">编辑</button>
-        <button class="btn danger sm" onclick="event.stopPropagation();delStudent('${s.id}')">删除</button>
-      </div>
+  const {data}=await sb.from('students').select('*').eq('coach_id',me.id).order('name');
+  const students=data||[];
+  const {data:courses}=await sb.from('courses').select('student_id,total,remaining').eq('coach_id',me.id);
+  const rem={},tot={};
+  (courses||[]).forEach(c=>{rem[c.student_id]=(rem[c.student_id]||0)+Number(c.remaining);tot[c.student_id]=(tot[c.student_id]||0)+Number(c.total);});
+  const totalRem=Object.values(rem).reduce((a,b)=>a+b,0);
+  const low=students.filter(s=>(rem[s.id]||0)<=0).length;
+  $('#statHead').innerHTML=`<div class="stat-head">
+    <div class="greet"><b>${esc(me.user_metadata?.name||'教练')}</b> · 今天也要元气满满 💪</div>
+    <div class="nums">
+      <div><div class="num">${students.length}</div><div class="lbl">学员</div></div>
+      <div><div class="num">${totalRem}</div><div class="lbl">剩余课时</div></div>
+      <div><div class="num">${low}</div><div class="lbl">待续费</div></div>
+    </div>
+  </div>`;
+  if(!students.length){$('#studentList').innerHTML='<div class="empty"><span class="ico">📭</span>还没有学员，点右下角 ＋ 添加</div>';return;}
+  $('#studentList').innerHTML=students.map(s=>{
+    const r=rem[s.id]||0;
+    return `<div class="stu-card" onclick="openStudent('${s.id}')">
+      <div class="top"><div><div class="stu-name">${esc(s.name)}</div><div class="stu-phone">${esc(maskPhone(s.parent_phone))||'未留电话'}</div></div>
+      <div class="rem-tag ${r<=0?'low':'ok'}">${r<=0?'待续费':'余 '+r+' 节'}</div></div>
     </div>`;
   }).join('');
-  for(const s of data) await fillSum(s.id);
 }
 
-async function fillSum(sid){
-  const { data } = await sb.from('courses').select('remaining').eq('student_id', sid);
-  const sum = (data||[]).reduce((a,c)=>a + Number(c.remaining), 0);
-  const el = $('#sum-'+sid);
-  if(el) el.innerHTML = `剩余课时 <span class="num" style="font-size:18px;color:${sum<=LOW_THRESHOLD?'var(--bad)':'var(--good)'}">${sum}</span>`;
-}
-
+// ===== 详情页 =====
 async function openStudent(sid){
-  const { data:stu } = await sb.from('students').select('*').eq('id', sid).single();
-  if(!stu) return;
-  const { data:courses } = await sb.from('courses').select('*').eq('student_id', sid).order('created_at');
-  const { data:lessons } = await sb.from('lessons').select('*, courses(type)').eq('student_id', sid).order('lesson_date',{ascending:false}).limit(20);
-  const { data:leaves } = await sb.from('leaves').select('*').eq('student_id', sid).order('leave_date',{ascending:false}).limit(20);
-  const d = $('#studentDetail');
-  d.classList.remove('hidden');
+  currentStudentId=sid;
+  const {data:s}=await sb.from('students').select('*').eq('id',sid).single();
+  if(!s)return;
+  const {data:courses}=await sb.from('courses').select('*').eq('student_id',sid);
+  const {data:lessons}=await sb.from('lessons').select('*').eq('student_id',sid).order('lesson_date',{ascending:false});
+  const {data:leaves}=await sb.from('leaves').select('*').eq('student_id',sid).order('leave_date',{ascending:false});
+  const total=(courses||[]).reduce((a,c)=>a+Number(c.total),0);
+  const remaining=(courses||[]).reduce((a,c)=>a+Number(c.remaining),0);
+  const used=total-remaining;
+  // 时间线(合并上课+请假)
+  const items=[];
+  (lessons||[]).forEach(l=>items.push({date:l.lesson_date,kind:'lesson',txt:`上课打卡 <b>-${l.deduct}</b> 节`}));
+  (leaves||[]).forEach(l=>items.push({date:l.leave_date,kind:'leave',txt:`请假/取消${l.note?' · '+l.note:''}`}));
+  items.sort((a,b)=>b.date.localeCompare(a.date));
+  const tl=items.length?`<div class="timeline">${items.map(it=>`<div class="tl-item ${it.kind}"><div class="tl-date">${it.date}</div><div class="tl-txt">${it.txt}</div></div>`).join('')}</div>`:`<div class="empty"><span class="ico">🏸</span>还没有记录，开始第一次打卡吧</div>`;
   $('#studentList').classList.add('hidden');
+  $('#statHead').classList.add('hidden');
   $('#addStudentBtn').classList.add('hidden');
-  d.innerHTML = `
-    <div class="card">
-      <div class="row"><button class="btn ghost sm" onclick="closeStudent()">‹ 返回</button><h1 style="font-size:18px;margin:0">${esc(stu.name)}</h1></div>
-      <div class="muted" style="margin-top:6px">家长手机:${esc(stu.parent_phone||'未填')} ${esc(stu.note||'')}</div>
-      <div style="margin-top:12px"><b>课时账户</b></div>
-      ${(courses||[]).map(c=>`
-        <div class="card" style="margin-top:8px;padding:12px">
-          <div class="row"><b>${TYPE_NAME[c.type]}</b>
-            <span class="badge ${Number(c.remaining)<=LOW_THRESHOLD?'low':'ok'}">剩余 ${c.remaining} 节</span>
-            <span class="muted">总 ${c.total}</span></div>
-          <div class="row" style="margin-top:8px">
-            <button class="btn sm" onclick="lesson('${c.id}','${c.type}')">上课扣课</button>
-            <button class="btn ghost sm" onclick="renew('${c.id}')">续课</button>
-            <button class="btn danger sm" onclick="delCourse('${c.id}')">删</button>
-          </div>
-        </div>`).join('') || '<div class="muted">还没有课时,点下面加</div>'}
-      <button class="btn" style="width:100%;margin-top:10px" onclick="addCourse('${sid}')">＋ 报名/续课(加课时)</button>
-      <button class="btn ghost" style="width:100%;margin-top:6px" onclick="leave('${sid}')">📅 请假/取消</button>
+  $('#studentDetail').classList.remove('hidden');
+  $('#studentDetail').innerHTML=`
+    <div class="detail-head">
+      <div class="bar">
+        <button class="back-btn" onclick="closeStudent()">‹</button>
+        <div style="flex:1"><div class="detail-name">${esc(s.name)}</div><div class="detail-phone">${esc(maskPhone(s.parent_phone))||'未留电话'}</div></div>
+        <div class="head-actions"><button class="icon-btn" onclick="editStudent('${sid}')">✎</button></div>
+      </div>
     </div>
-    <div class="card"><b>最近上课记录</b>
-      ${(lessons||[]).map(l=>`<div class="row" style="font-size:13px;margin-top:6px"><span>${l.lesson_date}</span><span>${TYPE_NAME[l.courses?.type]||''}</span><span style="color:var(--bad)">-${l.deduct} 节</span><span class="muted">${esc(l.note||'')}</span><button class="btn danger sm" onclick="undoLesson('${l.id}','${l.course_id}',${l.deduct},'${sid}')">撤销</button></div>`).join('') || '<div class="muted">还没有上课记录</div>'}
+    <div class="stats">
+      <div class="pill"><div class="v">${total}</div><div class="k">总课时</div></div>
+      <div class="pill"><div class="v">${used}</div><div class="k">已上</div></div>
+      <div class="pill"><div class="v" style="color:${remaining<=0?'var(--danger)':'var(--mint-d)'}">${remaining}</div><div class="k">剩余</div></div>
     </div>
-    <div class="card"><b>请假记录</b>
-      ${(leaves||[]).map(l=>`<div class="row" style="font-size:13px;margin-top:6px"><span>${l.leave_date}</span><span class="muted">${esc(l.note||'')}</span><button class="btn danger sm" onclick="delLeave('${l.id}','${sid}')">取消</button></div>`).join('') || '<div class="muted">无请假记录</div>'}
-    </div>`;
+    <div class="ops">
+      <button class="btn" onclick="enrollSheet('${sid}')">报名 / 续课</button>
+      <button class="btn ghost" onclick="leaveSheet('${sid}')">请假</button>
+      <button class="btn" style="background:var(--sky)" onclick="checkIn('${sid}')">今日打卡</button>
+    </div>
+    <div class="sec-title">记录</div>
+    <div class="card">${tl}</div>`;
 }
 
 function closeStudent(){
   $('#studentDetail').classList.add('hidden');
   $('#studentList').classList.remove('hidden');
+  $('#statHead').classList.remove('hidden');
   $('#addStudentBtn').classList.remove('hidden');
 }
 
-$('#addStudentBtn').onclick = async ()=>{
-  const r = await showForm('添加学员', [
-    {key:'name', label:'学员姓名'},
-    {key:'phone', label:'家长手机号', placeholder:'家长登录查看用，可留空'},
-  ]);
-  if(!r.name) return;
-  const { error } = await sb.from('students').insert({ coach_id:me.id, name:r.name, parent_phone:r.phone });
-  if(error) toast(error.message); else { toast('已添加'); loadStudents(); }
+// ===== 添加学员 =====
+$('#addStudentBtn').onclick=async()=>{
+  const sh=await sheet('添加学员',`<div class="field"><label>学员姓名</label><input id="f_name" placeholder="姓名"></div><div class="field"><label>家长手机号（家长查课用）</label><input id="f_phone" placeholder="可留空"></div><div class="actions"><button class="btn ghost" id="f_c">取消</button><button class="btn" id="f_ok">保存</button></div>`);
+  if(!sh)return;
+  sh.querySelector('#f_c').onclick=()=>sh._ov.remove();
+  sh.querySelector('#f_ok').onclick=async()=>{
+    const name=sh.querySelector('#f_name').value.trim(),phone=sh.querySelector('#f_phone').value.trim();
+    if(!name){toast('请输入姓名');return;}
+    const {error}=await sb.from('students').insert({coach_id:me.id,name,parent_phone:phone});
+    sh._ov.remove();if(error)toast(error.message);else{toast('已添加');loadStudents();}
+  };
 };
 
-async function addCourse(sid){
-  const r = await showForm('报名 / 续课', [
-    {key:'type', label:'课程类型', type:'select', options:[['small','小班课'],['one_two','一对二'],['one_one','一对一']]},
-    {key:'total', label:'总课时（节）', placeholder:'可填小数，如 10.5'},
-  ]);
-  const total = parseFloat(r.total);
-  if(!r.type || isNaN(total)) return;
-  const { error } = await sb.from('courses').insert({ student_id:sid, coach_id:me.id, type:r.type, total, remaining:total });
-  if(error) toast(error.message); else { toast('已加课时'); openStudent(sid); }
+// ===== 报名/续课 底部弹窗 =====
+async function enrollSheet(sid){
+  const sh=await sheet('报名 / 续课',`<div class="field"><label>课程类型</label><select id="f_type"><option value="small">小班课</option><option value="one_two">一对二</option><option value="one_one">一对一</option></select></div><div class="field"><label>课时数</label><input id="f_total" type="number" inputmode="decimal" placeholder="如 10"></div><div class="actions"><button class="btn ghost" id="f_c">取消</button><button class="btn" id="f_ok">确认</button></div>`);
+  if(!sh)return;
+  sh.querySelector('#f_c').onclick=()=>sh._ov.remove();
+  sh.querySelector('#f_ok').onclick=async()=>{
+    const type=sh.querySelector('#f_type').value,total=parseFloat(sh.querySelector('#f_total').value);
+    if(isNaN(total)||total<=0){toast('请输入课时数');return;}
+    const {error}=await sb.from('courses').insert({student_id:sid,coach_id:me.id,type,total,remaining:total});
+    sh._ov.remove();if(error)toast(error.message);else{toast('已增加 '+total+' 节');openStudent(sid);}
+  };
+};
+
+// ===== 今日打卡(一键扣1节) =====
+async function checkIn(sid){
+  const {data:courses}=await sb.from('courses').select('*').eq('student_id',sid);
+  if(!courses||!courses.length){toast('请先报名/续课');return;}
+  const c=courses[0];
+  const newRem=Number(c.remaining)-1;
+  const {error}=await sb.from('courses').update({remaining:newRem}).eq('id',c.id);
+  if(error){toast(error.message);return;}
+  await sb.from('lessons').insert({course_id:c.id,student_id:sid,coach_id:me.id,lesson_date:new Date().toISOString().slice(0,10),deduct:1});
+  toast('打卡成功 -1 节');openStudent(sid);
 }
 
-async function lesson(cid, type){
-  const deduct = DEDUCT[type] || 1;
-  if(!await showConfirm(`确认上 ${TYPE_NAME[type]} 一节？扣 ${deduct} 节`)) return;
-  const { data:course } = await sb.from('courses').select('remaining,student_id').eq('id', cid).single();
-  const newRem = Number(course.remaining) - deduct;
-  const { error } = await sb.from('courses').update({ remaining:newRem }).eq('id', cid);
-  if(error){ toast(error.message); return; }
-  await sb.from('lessons').insert({ course_id:cid, student_id:course.student_id, coach_id:me.id, lesson_date:new Date().toISOString().slice(0,10), deduct });
-  toast('已扣 '+deduct+' 节'); openStudent(course.student_id);
-}
+// ===== 请假 =====
+async function leaveSheet(sid){
+  const sh=await sheet('请假 / 取消',`<div class="field"><label>日期</label><input id="f_date" value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>备注</label><input id="f_note" placeholder="可空"></div><div class="actions"><button class="btn ghost" id="f_c">取消</button><button class="btn" id="f_ok">保存</button></div>`);
+  if(!sh)return;
+  sh.querySelector('#f_c').onclick=()=>sh._ov.remove();
+  sh.querySelector('#f_ok').onclick=async()=>{
+    const date=sh.querySelector('#f_date').value||new Date().toISOString().slice(0,10);
+    const note=sh.querySelector('#f_note').value.trim();
+    await sb.from('leaves').insert({student_id:sid,coach_id:me.id,leave_date:date,note});
+    sh._ov.remove();toast('已记录');openStudent(sid);
+  };
+};
 
-async function renew(cid){
-  const r = await showForm('续课', [{key:'add', label:'增加课时（节）'}]);
-  const add = parseFloat(r.add);
-  if(isNaN(add)) return;
-  const { data:c } = await sb.from('courses').select('remaining,total').eq('id',cid).single();
-  await sb.from('courses').update({ remaining:Number(c.remaining)+add, total:Number(c.total)+add }).eq('id',cid);
-  toast('已续课'); openStudent(c.student_id);
-}
-
-async function delCourse(cid){
-  if(!await showConfirm('删除这个课时账户？')) return;
-  await sb.from('courses').delete().eq('id',cid);
-  toast('已删除'); location.reload();
-}
-
+// ===== 编辑学员(删除藏在这里) =====
 async function editStudent(sid){
-  const { data:s } = await sb.from('students').select('*').eq('id', sid).single();
-  if(!s) return;
-  const r = await showForm('编辑学员', [
-    {key:'name', label:'姓名', value:s.name},
-    {key:'phone', label:'家长手机号', value:s.parent_phone||''},
-    {key:'note', label:'备注', value:s.note||''},
-  ]);
-  if(!r.name) return;
-  const { error } = await sb.from('students').update({ name:r.name, parent_phone:r.phone, note:r.note }).eq('id', sid);
-  if(error) toast(error.message); else { toast('已更新'); loadStudents(); }
-}
-
-async function delStudent(sid){
-  if(!await showConfirm('确定删除这个学员？其课时、上课记录、请假记录都会一起删除')) return;
-  await sb.from('students').delete().eq('id', sid);
-  toast('已删除'); loadStudents();
-}
-
-async function undoLesson(lid, cid, deduct, sid){
-  if(!await showConfirm('撤销这次扣课？会把 '+deduct+' 节加回')) return;
-  await sb.from('lessons').delete().eq('id', lid);
-  const { data:c } = await sb.from('courses').select('remaining').eq('id', cid).single();
-  if(c) await sb.from('courses').update({ remaining:Number(c.remaining)+Number(deduct) }).eq('id', cid);
-  toast('已撤销'); openStudent(sid);
-}
-
-async function delLeave(lid, sid){
-  await sb.from('leaves').delete().eq('id', lid);
-  toast('已取消请假'); openStudent(sid);
-}
-
-async function leave(sid){
-  const r = await showForm('请假 / 取消', [
-    {key:'date', label:'日期', value:new Date().toISOString().slice(0,10)},
-    {key:'note', label:'备注', placeholder:'可空'},
-  ]);
-  const d = r.date || new Date().toISOString().slice(0,10);
-  const note = r.note;
-  await sb.from('leaves').insert({ student_id:sid, coach_id:me.id, leave_date:d, note });
-  toast('已记录请假');
-}
-
-// ===== Excel 导出(CSV) =====
-$('#exportBtn').onclick = async ()=>{
-  const { data:students } = await sb.from('students').select('id,name,parent_phone').eq('coach_id', me.id);
-  const rows = [['学员','课程类型','总课时','剩余课时']];
-  for(const s of (students||[])){
-    const { data:courses } = await sb.from('courses').select('*').eq('student_id', s.id);
-    for(const c of (courses||[])) rows.push([s.name, TYPE_NAME[c.type], c.total, c.remaining]);
-  }
-  const csv = '\ufeff' + rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='课时表.csv'; a.click();
+  const {data:s}=await sb.from('students').select('*').eq('id',sid).single();
+  if(!s)return;
+  const sh=await sheet('编辑学员',`<div class="field"><label>姓名</label><input id="f_name" value="${esc(s.name)}"></div><div class="field"><label>家长手机号</label><input id="f_phone" value="${esc(s.parent_phone||'')}"></div><div class="actions"><button class="btn ghost" id="f_c">取消</button><button class="btn" id="f_ok">保存</button></div><button class="btn danger block" id="f_del" style="margin-top:12px">删除该学员</button>`);
+  if(!sh)return;
+  sh.querySelector('#f_c').onclick=()=>sh._ov.remove();
+  sh.querySelector('#f_ok').onclick=async()=>{
+    const name=sh.querySelector('#f_name').value.trim(),phone=sh.querySelector('#f_phone').value.trim();
+    if(!name){toast('请输入姓名');return;}
+    await sb.from('students').update({name,parent_phone:phone}).eq('id',sid);
+    sh._ov.remove();toast('已更新');loadStudents();
+  };
+  sh.querySelector('#f_del').onclick=async()=>{
+    sh._ov.remove();
+    const ok=await confirmSheet('确定删除这个学员？其课时、记录都会一起删除');
+    if(!ok)return;
+    await sb.from('students').delete().eq('id',sid);
+    toast('已删除');closeStudent();loadStudents();
+  };
 };
 
 // ===== 家长端 =====
 async function loadParent(){
-  const phone = me.user_metadata?.phone || '';
-  if(!phone){ $('#parentContent').innerHTML='<div class="card muted">家长账号未绑定手机号,请联系教练关联。</div>'; return; }
-  const { data:students } = await sb.from('students').select('*').eq('parent_phone', phone);
-  if(!students?.length){ $('#parentContent').innerHTML='<div class="card muted">没有找到关联的学员,请确认手机号是否和教练登记的一致。</div>'; return; }
+  const phone=me.user_metadata?.phone||'';
+  if(!phone){$('#parentContent').innerHTML='<div class="card muted">家长账号未绑定手机号，请联系教练关联。</div>';return;}
+  const {data:students}=await sb.from('students').select('*').eq('parent_phone',phone);
+  if(!students?.length){$('#parentContent').innerHTML='<div class="empty"><span class="ico">🤔</span>没找到关联的学员，请核对手机号</div>';return;}
   let html='';
   for(const s of students){
-    const { data:courses } = await sb.from('courses').select('*').eq('student_id', s.id);
-    const { data:lessons } = await sb.from('lessons').select('*, courses(type)').eq('student_id', s.id).order('lesson_date',{ascending:false}).limit(5);
-    html += `<div class="card"><b>${esc(s.name)}</b>`;
-    for(const c of (courses||[])) html += `<div class="row" style="margin-top:6px"><span>${TYPE_NAME[c.type]}</span><span class="num" style="font-size:18px;color:${Number(c.remaining)<=LOW_THRESHOLD?'var(--bad)':'var(--good)'}">${c.remaining}</span><span class="muted">/ ${c.total} 节</span></div>`;
-    html += `<div class="muted" style="margin-top:8px">最近上课:</div>`;
-    html += (lessons||[]).map(l=>`<div class="muted">${l.lesson_date} ${TYPE_NAME[l.courses?.type]||''} -${l.deduct}节</div>`).join('') || '<div class="muted">暂无</div>';
-    html += '</div>';
+    const {data:courses}=await sb.from('courses').select('*').eq('student_id',s.id);
+    const total=(courses||[]).reduce((a,c)=>a+Number(c.total),0);
+    const rem=(courses||[]).reduce((a,c)=>a+Number(c.remaining),0);
+    html+=`<div class="card"><div class="top"><div class="stu-name">${esc(s.name)}</div><div class="rem-tag ${rem<=0?'low':'ok'}">${rem<=0?'待续费':'余 '+rem+' 节'}</div></div><div class="muted" style="margin-top:6px">已上 ${total-rem} 节 · 共 ${total} 节</div></div>`;
   }
-  $('#parentContent').innerHTML = html;
+  $('#parentContent').innerHTML=html;
 }
-
-function showForm(title, fields){
-  return new Promise(resolve=>{
-    const items = fields.map(f=>{
-      const inner = f.type==='select'
-        ? `<select id="f_${f.key}">${(f.options||[]).map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`
-        : `<input id="f_${f.key}" type="${f.type||'text'}" value="${esc(f.value||'')}" placeholder="${esc(f.placeholder||'')}">`;
-      return `<div class="field"><label>${esc(f.label||'')}</label>${inner}</div>`;
-    }).join('');
-    const ov = document.createElement('div'); ov.className='overlay';
-    ov.innerHTML = `<div class="modal"><h2>${esc(title)}</h2>${items}<div class="actions"><button class="btn ghost" id="f_c">取消</button><button class="btn" id="f_ok">确定</button></div></div>`;
-    ov.querySelector('#f_c').onclick = ()=>{ ov.remove(); };
-    ov.querySelector('#f_ok').onclick = ()=>{
-      const out = {};
-      for(const f of fields) out[f.key] = (document.getElementById('f_'+f.key)?.value||'').trim();
-      ov.remove(); resolve(out);
-    };
-    document.body.appendChild(ov);
-    const first = ov.querySelector('input,select'); if(first) first.focus();
-  });
-}
-function showConfirm(msg){
-  return new Promise(resolve=>{
-    const ov = document.createElement('div'); ov.className='overlay';
-    ov.innerHTML = `<div class="modal"><h2>请确认</h2><div class="muted">${esc(msg)}</div><div class="actions"><button class="btn ghost" id="c_no">取消</button><button class="btn" id="c_yes">确定</button></div></div>`;
-    ov.querySelector('#c_no').onclick = ()=>{ ov.remove(); resolve(false); };
-    ov.querySelector('#c_yes').onclick = ()=>{ ov.remove(); resolve(true); };
-    document.body.appendChild(ov);
-  });
-}
-function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 // ===== 启动 =====
 (async function init(){
-  if(!SUPABASE_URL || SUPABASE_URL.startsWith('__')){ $('#authErr').textContent='请先在代码里填 SUPABASE_URL 和 SUPABASE_ANON'; return; }
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-  const { data:{ session } } = await sb.auth.getSession();
-  if(session){ me = session.user; enter(); }
+  if(!SUPABASE_URL||SUPABASE_URL.startsWith('__')){$('#authErr').textContent='请先填 SUPABASE_URL 和 SUPABASE_ANON';return;}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){me=session.user;await enter();}
 })();
 </script>
 </body>
